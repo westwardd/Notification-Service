@@ -1,0 +1,53 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api
+paths:
+  /v1/broadcasts:
+    post:
+      summary: Start a bulk notification broadcast
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel, message, recipients, priority]
+              properties:
+                channel:
+                  type: string
+                  enum: [sms, email]
+                message:
+                  type: string
+                recipients:
+                  type: array
+                  items:
+                    type: integer
+                priority:
+                  type: string
+                  enum: [transactional, marketing]
+      responses:
+        '202':
+          description: Accepted
+        '200':
+          description: Deduplicated
+  /v1/subscribers/{subscriberId}/notifications:
+    get:
+      summary: Get status history for a subscriber
+      parameters:
+        - name: subscriberId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
